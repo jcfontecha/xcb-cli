@@ -23,6 +23,8 @@ Install completion scripts:
 make install-completions
 ```
 
+Note: `xcb init` writes a local Codex skill to `.codex/skills/xcb-config` in your project to help configure `xcb.json`. This directory is safe to ignore in git.
+
 Zsh setup (add to `~/.zshrc` if not already):
 
 ```sh
@@ -48,6 +50,10 @@ xcb <scheme> [--destination ...] [--configuration ...]
 xcb schemes [--json]
 xcb init
 ```
+
+## Development
+
+Tests: none yet.
 
 ## `xcb.json` (recommended)
 
