@@ -1,0 +1,84 @@
+#compdef xcb
+
+_xcb() {
+  local -a commands cmd_names schemes
+  commands=(
+    'build:Build a scheme'
+    'schemes:List schemes'
+    'init:Create xcb.json and install skill'
+    'open:Open workspace/project in Xcode'
+    'help:Show help'
+  )
+  cmd_names=(${commands%%:*})
+  schemes=(${(f)"$(xcb schemes 2>/dev/null)"})
+
+  _arguments -C \
+    '1:command or scheme:->cmd_or_scheme' \
+    '*::arg:->args'
+
+  case $state in
+    cmd_or_scheme)
+      if (( ${#schemes} )); then
+        _values 'command or scheme' $cmd_names $schemes
+      else
+        _describe 'command' commands
+      fi
+      return
+    ;;
+    args)
+      case $words[2] in
+        build)
+          _xcb_build
+          ;;
+        schemes)
+          _xcb_schemes
+          ;;
+        init)
+          _arguments '--force[Overwrite existing xcb.json]'
+          ;;
+        open)
+          _xcb_open
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_xcb_build() {
+  local -a schemes
+  schemes=(${(f)"$(xcb schemes 2>/dev/null)"})
+  _arguments \
+    '1:scheme:->scheme' \
+    '--config=[Path to xcb.json]:file:_files' \
+    '--workspace=[Path to .xcworkspace]:file:_files -g "*.xcworkspace"' \
+    '--project=[Path to .xcodeproj]:file:_files -g "*.xcodeproj"' \
+    '--package-dir=[Path to package directory]:directory:_directories' \
+    '--destination=[xcodebuild destination string]' \
+    '--configuration=[Build configuration]' \
+    '--sdk=[SDK name]' \
+    '--quiet[Pass -quiet to xcodebuild]' \
+    '--verbose[Disable xcpretty and show raw output]'
+
+  case $state in
+    scheme)
+      _describe 'scheme' schemes
+      ;;
+  esac
+}
+
+_xcb_schemes() {
+  _arguments \
+    '--json[Output JSON]' \
+    '--workspace=[Path to .xcworkspace]:file:_files -g "*.xcworkspace"' \
+    '--project=[Path to .xcodeproj]:file:_files -g "*.xcodeproj"' \
+    '--package-dir=[Path to package directory]:directory:_directories'
+}
+
+_xcb_open() {
+  _arguments \
+    '--workspace=[Path to .xcworkspace]:file:_files -g "*.xcworkspace"' \
+    '--project=[Path to .xcodeproj]:file:_files -g "*.xcodeproj"' \
+    '--package-dir=[Path to package directory]:directory:_directories'
+}
+
+_xcb "$@"

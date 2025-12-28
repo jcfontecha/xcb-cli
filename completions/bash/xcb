@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+_xcb_complete() {
+  local cur prev cmd
+  cur="${COMP_WORDS[COMP_CWORD]}"
+  prev="${COMP_WORDS[COMP_CWORD-1]}"
+  cmd="${COMP_WORDS[1]}"
+
+  local commands="build schemes init open help"
+
+  if [[ ${COMP_CWORD} -eq 1 ]]; then
+    local schemes
+    schemes="$(xcb schemes 2>/dev/null)"
+    COMPREPLY=( $(compgen -W "${commands} ${schemes}" -- "$cur") )
+    return
+  fi
+
+  case "$cmd" in
+    build)
+      if [[ ${COMP_CWORD} -eq 2 ]]; then
+        local schemes
+        schemes="$(xcb schemes 2>/dev/null)"
+        COMPREPLY=( $(compgen -W "${schemes}" -- "$cur") )
+        return
+      fi
+      COMPREPLY=( $(compgen -W "--config --workspace --project --package-dir --destination --configuration --sdk --quiet --verbose" -- "$cur") )
+      ;;
+    schemes)
+      COMPREPLY=( $(compgen -W "--json --workspace --project --package-dir" -- "$cur") )
+      ;;
+    init)
+      COMPREPLY=( $(compgen -W "--force" -- "$cur") )
+      ;;
+    open)
+      COMPREPLY=( $(compgen -W "--workspace --project --package-dir" -- "$cur") )
+      ;;
+    *)
+      COMPREPLY=( $(compgen -W "${commands}" -- "$cur") )
+      ;;
+  esac
+}
+
+complete -F _xcb_complete xcb
